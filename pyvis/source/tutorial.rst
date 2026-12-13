@@ -193,7 +193,7 @@ The following code block is a minimal example of the capabilities of pyvis.
 		got_net.show("gameofthrones.html")
 
 
-If you want to try out the above code, the csv data source can be `downloaded <https://www.macalester.edu/~abeverid/data/stormofswords.csv>`_
+To try the example, download `NetworkOfThrones.csv <https://raw.githubusercontent.com/WestHealth/pyvis/master/notebooks/NetworkOfThrones.csv>`_.
 
 .. note:: The ``title`` attribute of each node is responsible for rendering data on node hover.
 
