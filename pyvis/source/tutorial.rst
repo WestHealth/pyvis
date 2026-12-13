@@ -256,5 +256,16 @@ Example:
 
 .. image:: jup.png
 
-.. note:: while using notebook in chrome browser, to render the graph, pass additional kwarg 'cdn_resources' as 'remote' or 'inline'
+.. note::
+
+   If a graph does not appear in a Jupyter notebook in Chrome or Safari,
+   try embedding the resources in the HTML when you create the network:
+
+   .. code-block:: python
+
+      from pyvis.network import Network
+
+      net = Network(notebook=True, cdn_resources="in_line")
+
+   To load resources from a CDN instead, use ``cdn_resources="remote"``.
 

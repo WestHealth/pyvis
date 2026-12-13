@@ -48,7 +48,9 @@ class Network(object):
         :param select_menu: sets the option to highlight nodes and the neighborhood
         :param filter_menu: sets the option to filter nodes and edges based on attributes
         :param bgcolor: The background color of the canvas.
-        :param cdn_resources: Where to pull resources for css and js files. Defaults to local.
+        :param cdn_resources: How to load CSS and JavaScript resources.
+            Use ``"local"`` (default) for local files, ``"in_line"`` to embed
+            resources in the HTML, or ``"remote"`` to use a CDN.
             Options ['local','in_line','remote'].
             local: pull resources from local lib folder.
             in_line: insert lib resources as inline script tags.
