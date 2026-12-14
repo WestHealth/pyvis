@@ -68,7 +68,8 @@ class Network(object):
         :type cdn_resources: str
         """
         self.nodes = []
-        self.edges = []
+        self._edges = []
+        self._edge_pairs = set()
         self.height = height
         self.width = width
         self.heading = heading
@@ -111,7 +112,7 @@ class Network(object):
             json.dumps(
                 {
                     "Nodes": self.node_ids,
-                    "Edges": self.edges,
+                    "Edges": self._edges,
                     "Height": self.height,
                     "Width": self.width,
                     "Heading": self.heading
@@ -306,13 +307,25 @@ class Network(object):
         """
         return len(self.node_ids)
 
+    @property
+    def edges(self):
+        # Callers can retain the list and edit endpoints at any time. Once it
+        # escapes, use the list itself for future duplicate checks.
+        self._edge_pairs = None
+        return self._edges
+
+    @edges.setter
+    def edges(self, edges):
+        self._edges = edges
+        self._edge_pairs = None
+
     def num_edges(self):
         """
         Return number of edges
 
         :returns: :py:class:`int`
         """
-        return len(self.edges)
+        return len(self._edges)
 
     def add_edge(self, source, to, **options):
         """
@@ -363,30 +376,21 @@ class Network(object):
         :type value: num
         :type width: num
         """
-        edge_exists = False
+        assert source in self.node_map, "non existent node '" + str(source) + "'"
+        assert to in self.node_map, "non existent node '" + str(to) + "'"
 
-        # verify nodes exists
-        assert source in self.get_nodes(), \
-            "non existent node '" + str(source) + "'"
-
-        assert to in self.get_nodes(), \
-            "non existent node '" + str(to) + "'"
-
-        # we only check existing edge for undirected graphs
         if not self.directed:
-            for e in self.edges:
-                frm = e['from']
-                dest = e['to']
-                if (
-                        (source == dest and to == frm) or
-                        (source == frm and to == dest)
-                ):
-                    # edge already exists
-                    edge_exists = True
+            if self._edge_pairs is None:
+                if any((e["from"], e["to"]) in ((source, to), (to, source))
+                       for e in self._edges):
+                    return
+            elif (source, to) in self._edge_pairs or (to, source) in self._edge_pairs:
+                return
 
-        if not edge_exists:
-            e = Edge(source, to, self.directed, **options)
-            self.edges.append(e.options)
+        edge = Edge(source, to, self.directed, **options)
+        self._edges.append(edge.options)
+        if self._edge_pairs is not None:
+            self._edge_pairs.add((source, to))
 
     def add_edges(self, edges):
         """
@@ -630,12 +634,12 @@ class Network(object):
         for i in self.nodes:
             a_list[i["id"]] = set()
         if self.directed:
-            for e in self.edges:
+            for e in self._edges:
                 source = e["from"]
                 dest = e["to"]
                 a_list[source].add(dest)
         else:
-            for e in self.edges:
+            for e in self._edges:
                 source = e["from"]
                 dest = e["to"]
                 if dest not in a_list[source] and source not in a_list[dest]:
