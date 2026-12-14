@@ -29,6 +29,55 @@ class NodeTestCase(unittest.TestCase):
         self.g.add_edge(1, 0)
         self.assertTrue(len(self.g.get_edges()) == 1)
 
+    def test_undirected_edges_keep_first_options_and_order(self):
+        self.g.add_node(0)
+        self.g.add_node("a")
+        self.g.add_edges([(0, "a", 2), ("a", 0, 3), (0, 0), (0, 0)])
+        self.assertEqual(self.g.get_edges(), [
+            {"from": 0, "to": "a", "width": 2},
+            {"from": 0, "to": 0},
+        ])
+
+    def test_directed_edges_and_switch_to_undirected(self):
+        self.g.add_nodes([0, 1])
+        self.g.directed = True
+        self.g.add_edges([(0, 1), (0, 1), (1, 0)])
+        self.g.directed = False
+        self.g.add_edge(0, 1)
+        self.assertEqual(self.g.num_edges(), 3)
+        self.g.get_edges().clear()
+        self.g.add_edge(1, 0)
+        self.assertEqual(self.g.num_edges(), 1)
+
+    def test_adding_an_edge_does_not_compare_unrelated_endpoints(self):
+        class CountingId(int):
+            comparisons = 0
+            __hash__ = int.__hash__
+
+            def __eq__(self, other):
+                CountingId.comparisons += 1
+                return super().__eq__(other)
+
+        nodes = [CountingId(i) for i in range(100)]
+        for node in nodes:
+            self.g.add_node(node)
+        for node in nodes[1:-1]:
+            self.g.add_edge(nodes[0], node)
+        CountingId.comparisons = 0
+        self.g.add_edge(nodes[0], nodes[-1])
+        self.assertLess(CountingId.comparisons, 10)
+
+    def test_retained_edge_list_can_change_endpoints(self):
+        self.g.add_nodes([0, 1, 2])
+        self.g.add_edge(0, 1)
+        edges = self.g.get_edges()
+        self.g.add_edge(1, 2)
+        edges[0]["to"] = 2
+        self.g.add_edge(2, 0)
+        self.g.add_edge(0, 1)
+        self.assertEqual([(e["from"], e["to"]) for e in edges],
+                         [(0, 2), (1, 2), (0, 1)])
+
     def test_no_dup_nodes(self):
         self.g.add_node(100, 100)
         self.g.add_node(100, 100)
